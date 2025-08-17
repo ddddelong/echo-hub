@@ -1,13 +1,9 @@
 <script setup lang="ts">
-
+import Terminal from "@/views/Terminal/Terminal.vue";
 </script>
 
 <template>
-<div class="home">
-  首页
-</div>
+  <terminal />
 </template>
 
-<style scoped>
-
-</style>
+<style scoped lang="scss"></style>
