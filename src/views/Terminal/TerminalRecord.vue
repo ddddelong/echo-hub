@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useTerminalStore } from "@/stores";
+import TerminalOutput from '@/views/Terminal/TerminalOutput.vue'
 
 const terminalStore = useTerminalStore();
 </script>
@@ -7,7 +8,7 @@ const terminalStore = useTerminalStore();
   <div class="cmd-record">
     <div
       class="record"
-      v-for="record in terminalStore.cmdRecord"
+      v-for="(record, index) in terminalStore.cmdRecord"
       :key="record.id"
     >
       <div class="cmd-line">
@@ -15,7 +16,8 @@ const terminalStore = useTerminalStore();
         <span class="cmd">{{ record.cmd }}</span>
       </div>
       <div class="result">
-        {{ record.output }}
+        <terminal-output  :index="index"/>
+<!--        {{ record.output }}-->
       </div>
     </div>
   </div>

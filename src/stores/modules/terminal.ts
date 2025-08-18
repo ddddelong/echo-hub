@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import type { CmdRecord } from '@/views/Terminal/types'
 
 export default defineStore(
@@ -7,6 +7,8 @@ export default defineStore(
   () => {
     // 命令记录
     const cmdRecord = reactive<CmdRecord[]>([])
+    // 命令提示符
+    const cmdPrompt = ref("[local]$ /")
 
     // 添加记录
     const addCmdRecord = (record: CmdRecord) => {
@@ -15,6 +17,7 @@ export default defineStore(
 
     return {
       cmdRecord,
+      cmdPrompt,
       addCmdRecord,
     }
   },

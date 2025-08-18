@@ -1,78 +1,73 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, toRaw, watch } from "vue";
-import { v4 as uuid } from "uuid";
-import { useTerminalStore } from "@/stores";
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useTerminalStore } from '@/stores'
+import executeCommand from '@/views/Terminal/core/executor.ts'
+import { v4 as uuid } from 'uuid'
 
 interface Emits {
   (event: string): void; // 通知父组件滚动到底部
 }
 
 // 子传父
-const emit = defineEmits<Emits>();
-const terminalStore = useTerminalStore();
+const emit = defineEmits<Emits>()
+const terminalStore = useTerminalStore()
 
 // 命令表单值
-const cmd = ref("");
+const cmd = ref('')
 // 输入命令的表单
-const cmdInputRef = ref<HTMLInputElement>();
+const cmdInputRef = ref<HTMLInputElement>()
 // 命令前的提示符
-const cmdPrompt = ref<string>("[local]$ ");
+// const cmdPrompt = ref(terminalStore.cmdPrompt);
+const cmdPrompt = computed(() => terminalStore.cmdPrompt)
 // 处理命令提交
 const handlerCmdSubmit = () => {
-  if (cmd.value.trim() === "clear") {
-    terminalStore.cmdRecord.length = 0;
-  } else if (cmd.value.trim() === "hello") {
+  // 执行命令并获取结果
+  const result = executeCommand(cmd.value, cmdPrompt.value)
+
+  // 只有需要显示输出的命令才添加记录
+  if (result.type !== 'none') {
     terminalStore.addCmdRecord({
       id: uuid(),
       cmd: cmd.value,
-      output: "hello ~",
-      cmdPrompt: toRaw(cmdPrompt).value,
-    });
-  } else if (cmd.value.trim().split(" ")[0] === "cd") {
-    cmdPrompt.value += "/" + cmd.value.trim().split(" ")[1];
-  } else {
-    terminalStore.addCmdRecord({
-      id: uuid(),
-      cmd: cmd.value,
-      output: "哈哈哈",
-      cmdPrompt: toRaw(cmdPrompt).value,
-    });
+      cmdPrompt: cmdPrompt.value,
+      result
+    })
   }
 
   nextTick(() => {
-    const input = cmdInputRef.value;
+    const input = cmdInputRef.value
     if (input) {
-      input.focus();
+      input.focus()
       // 清空表单
       // input.value = ""
-      cmd.value = "";
+      cmd.value = ''
       // 恢复高度
-      input.style.height = "24px";
+      input.style.height = '24px'
     }
     // 通知父组件滚动到底部
-    emit("scrollToBottom");
-  });
-};
+    emit('scrollToBottom')
+  })
+}
 
 // 兼容中文输入法：候选上屏时的Enter不触发提交
 const onCmdEnter = (e: KeyboardEvent) => {
-  if (e.isComposing) return;
-  handlerCmdSubmit();
-};
+  if (e.isComposing) return
+  handlerCmdSubmit()
+}
 
 watch(cmd, () => {
   // 让输入框自动调整高度
-  const el = cmdInputRef.value;
+  const el = cmdInputRef.value
   if (el) {
-    el.style.height = "auto";
-    el.style.height = el.scrollHeight + "px";
-    console.log(el.scrollHeight);
+    el.style.height = 'auto'
+    el.style.height = el.scrollHeight + 'px'
+    // console.log(el.scrollHeight);
   }
-});
+})
 
 onMounted(() => {
-  cmdInputRef.value?.focus();
-});
+  cmdInputRef.value?.focus()
+})
 </script>
 
 <template>

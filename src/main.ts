@@ -6,9 +6,9 @@ import piniaPluginPersistedstate from "pinia-plugin-persistedstate"; // pinia持
 import App from "./App.vue";
 import router from "./router";
 
+const pinia = createPinia();
 const app = createApp(App);
 
-const pinia = createPinia();
 app.use(pinia);
 pinia.use(piniaPluginPersistedstate); // 启用持久化插件
 app.use(router);
