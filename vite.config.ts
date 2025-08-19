@@ -27,4 +27,24 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id){
+          if (id.includes('prism')){
+            return 'prism'
+          }
+          if(id.includes('element-plus')){
+            return 'element-plus'
+          }
+          if (id.includes('markdown-it')){
+            return 'markdown-it'
+          }
+          if (id.includes('marked')){
+            return 'marked'
+          }
+        }
+      }
+    }
+  }
 })
