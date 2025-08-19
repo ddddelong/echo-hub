@@ -1,44 +1,46 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 // @ts-ignore
-import MarkdownIt from 'markdown-it'
-import hljs from 'highlight.js/lib/core'
-import javascript from 'highlight.js/lib/languages/javascript'
-import python from 'highlight.js/lib/languages/python'
-import 'highlight.js/styles/github-dark.css' // 可替换成其他主题
+import { marked } from "marked"
+// @ts-ignore
+import { markedHighlight } from "marked-highlight"
+// @ts-ignore
+import Prism from "prismjs"
 
-// 只注册需要的语言
-hljs.registerLanguage('javascript', javascript)
-hljs.registerLanguage('python', python)
+import "prismjs/themes/prism-tomorrow.css"
+import "prismjs/components/prism-javascript"
+import "prismjs/components/prism-python"
 
 // props
 const props = defineProps<{
   mdContent: string
 }>()
 
-// markdown-it 实例，显式类型
-const md: MarkdownIt = new MarkdownIt({
-  html: true,
-  linkify: true,
-  typographer: true,
-  highlight: (str: string, lang: string): string => {
-    if (lang && hljs.getLanguage(lang)) {
-      try {
-        return `<pre class="hljs"><code>${hljs.highlight(str, { language: lang }).value}</code></pre>`
-      } catch {}
+// 配置 marked + Prism 高亮
+marked.use(
+  markedHighlight({
+    highlight(code: string, lang: string) {
+      if (lang && Prism.languages[lang]) {
+        return Prism.highlight(code, Prism.languages[lang], lang)
+      }
+      return code
     }
-    return `<pre class="hljs"><code>${md.utils.escapeHtml(str)}</code></pre>`
+  })
+)
+
+onMounted(() => {
+  if (props.mdContent) {
+    console.log(props.mdContent)
   }
 })
 
 // 渲染 Markdown
-const renderedHtml = computed(() => md.render(props.mdContent))
+const renderedHtml = computed(() => marked.parse(props.mdContent))
 </script>
 
 <template>
   <div class="markdown-output" v-html="renderedHtml"></div>
 </template>
-
 <style lang="scss" scoped>
 .markdown-output {
   background-color: #282c34;
