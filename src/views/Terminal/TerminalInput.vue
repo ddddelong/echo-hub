@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useTerminalStore } from '@/stores'
 import executeCommand from '@/views/Terminal/core/executor.ts'
 import { v4 as uuid } from 'uuid'
@@ -81,10 +81,12 @@ watch(cmd, () => {
 })
 
 // 加载动画
+let timer: number | null = null
 watch(isLoading, (val) => {
-    let timer: number | null = null
-
+    if (timer) clearTimeout(timer)
     if (val) {
+      // 通知父组件下滑
+      emit("scrollToBottom")
       let i = 0
       timer = window.setInterval(() => {
         loadingDots.value = '.'.repeat(i)
@@ -111,20 +113,26 @@ const loadingText = computed(() => `加载中${loadingDots.value}`)
 onMounted(() => {
   cmdInputRef.value?.focus()
 })
+
+onUnmounted(() => {
+  if (timer) clearInterval(timer)
+})
 </script>
 
 <template>
-  <form @submit.prevent="handlerCmdSubmit" class="cmd-line">
-    <div class="cmd-prompt">{{ cmdPrompt }}</div>
-    <textarea
-      id="cmd"
-      v-model="cmd"
-      ref="cmdInputRef"
-      @keydown.enter.exact.prevent="onCmdEnter"
-    />
-  </form>
-  <div class="loading" v-if="isLoading">
-    {{ loadingText }}
+  <div>
+    <form @submit.prevent="handlerCmdSubmit" class="cmd-line">
+      <div class="cmd-prompt">{{ cmdPrompt }}</div>
+      <textarea
+        id="cmd"
+        v-model="cmd"
+        ref="cmdInputRef"
+        @keydown.enter.exact.prevent="onCmdEnter"
+      />
+    </form>
+    <div class="loading" v-if="isLoading">
+      {{ loadingText }}
+    </div>
   </div>
 </template>
 
