@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useTerminalStore } from '@/stores'
 import { computed } from 'vue'
+import MarkdownDisplay from '@/components/MarkdownDisplay.vue'
 
 // 传入cmd，返回一个输出组件
 const props = defineProps<{
@@ -33,7 +34,7 @@ const displayContent = computed(() => {
 
 <template>
   <div class="result">
-    {{ displayContent }}
+    <markdown-display :md-content="displayContent" />
   </div>
 </template>
 

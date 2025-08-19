@@ -50,6 +50,10 @@ const terminalStore = useTerminalStore();
   font-weight: bold;
 }
 
+.cmd {
+  color: $terminal-cmd-color;
+}
+
 .result {
   color: $terminal-output-color;
   white-space: pre-wrap;

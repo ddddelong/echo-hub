@@ -19,34 +19,49 @@ const cmdInputRef = ref<HTMLInputElement>()
 // 命令前的提示符
 // const cmdPrompt = ref(terminalStore.cmdPrompt);
 const cmdPrompt = computed(() => terminalStore.cmdPrompt)
+// 是否在请求中
+const isLoading = ref(false)
+// 请求提示文字
+// const loadingText = ref("加载中")
+// 加载的点点点
+const loadingDots = ref('')
+
 // 处理命令提交
 const handlerCmdSubmit = () => {
+  // 开始加载
+  isLoading.value = true
+
   // 执行命令并获取结果
-  const result = executeCommand(cmd.value, cmdPrompt.value)
+  // const result = executeCommand(cmd.value, cmdPrompt.value)
+  executeCommand(cmd.value, cmdPrompt.value)
+    .then(result => {
+      // 加载成功
+      isLoading.value = false
 
-  // 只有需要显示输出的命令才添加记录
-  if (result.type !== 'none') {
-    terminalStore.addCmdRecord({
-      id: uuid(),
-      cmd: cmd.value,
-      cmdPrompt: cmdPrompt.value,
-      result
+      // 只有需要显示输出的命令才添加记录
+      if (result.type !== 'none') {
+        terminalStore.addCmdRecord({
+          id: uuid(),
+          cmd: cmd.value,
+          cmdPrompt: cmdPrompt.value,
+          result
+        })
+      }
+
+      nextTick(() => {
+        const input = cmdInputRef.value
+        if (input) {
+          input.focus()
+          // 清空表单
+          // input.value = ""
+          cmd.value = ''
+          // 恢复高度
+          input.style.height = '24px'
+        }
+        // 通知父组件滚动到底部
+        emit('scrollToBottom')
+      })
     })
-  }
-
-  nextTick(() => {
-    const input = cmdInputRef.value
-    if (input) {
-      input.focus()
-      // 清空表单
-      // input.value = ""
-      cmd.value = ''
-      // 恢复高度
-      input.style.height = '24px'
-    }
-    // 通知父组件滚动到底部
-    emit('scrollToBottom')
-  })
 }
 
 // 兼容中文输入法：候选上屏时的Enter不触发提交
@@ -65,6 +80,34 @@ watch(cmd, () => {
   }
 })
 
+// 加载动画
+watch(isLoading, (val) => {
+    let timer: number | null = null
+
+    if (val) {
+      let i = 0
+      timer = window.setInterval(() => {
+        loadingDots.value = '.'.repeat(i)
+        i = (i + 1) % 5
+      }, 500)
+    } else {
+      loadingDots.value = ''
+    }
+
+    // 清理定时器
+    return () => {
+      if (timer) {
+        clearInterval(timer)
+        timer = null
+      }
+    }
+  },
+  {
+    immediate: true
+  }
+)
+const loadingText = computed(() => `加载中${loadingDots.value}`)
+
 onMounted(() => {
   cmdInputRef.value?.focus()
 })
@@ -80,6 +123,9 @@ onMounted(() => {
       @keydown.enter.exact.prevent="onCmdEnter"
     />
   </form>
+  <div class="loading" v-if="isLoading">
+    {{ loadingText }}
+  </div>
 </template>
 
 <style scoped lang="scss">

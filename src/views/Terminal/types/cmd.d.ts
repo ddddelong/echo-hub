@@ -6,4 +6,4 @@ export interface OutputType {
 }
 
 
-export type CommandHandler = (input: string, prompt: string)=> OutputType
+export type CommandHandler = (input: string, prompt: string)=> Promise<OutputType>
