@@ -1,26 +1,41 @@
-import { requestAI } from '@/api/command'
+import { requestAI, requestAIStream } from '@/api/command'
+import type { CommandHandler, OutputType } from '@/views/Terminal/types'
 
-export default async function handlerAICommand(input: string, prompt: string){
+const handlerAICommand: CommandHandler = async function handlerAICommand({ input, prompt }): Promise<OutputType> {
   const question = input.trim().slice(2)   // 去掉ai
   const res = await requestAI({
     question,
     username: 'admin',
-    model: "deepseek-chat",
+    model: 'deepseek-chat',
     stream: false
   })
-  console.log(res)
+  // console.log(res)
 
-  if (res.data.success){
-    return res.data.data?.answer
+  if (res.data.success) {
+    return {
+      type: 'text',
+      content: res.data.data?.answer
+    }
+    // return res.data.data?.answer
   }
 
-  return "请求失败，请稍后尝试"
+  return {
+    type: 'text',
+    content: '请求失败，请稍后尝试'
+  }
+}
 
-    // .then(result => result.data)
-    // .then(data =>{
-    //   if(data.success) {
-    //     return data.data?.answer
-    //   }
-    // })
+const handlerAICommandStream = async function(input: string, prompt: string, onMessage: any, onError: any) {
+  const question = input.trim().slice(2)   // 去掉ai
+  return requestAIStream({
+    stream: true,
+    username: 'admin',
+    model: 'deepseek-chat',
+    question
+  }, onMessage, onError)
+}
 
+export {
+  handlerAICommand,
+  handlerAICommandStream
 }

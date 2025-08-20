@@ -1,10 +1,11 @@
-import commandHandlers from '@/views/Terminal/commands'
+import { getHandler } from '@/views/Terminal/commands'
 import type { OutputType } from '@/views/Terminal/types'
 
 export default async function executeCommand(input: string, prompt: string): Promise<OutputType> {
   const [cmd] = input.trim().split(' ')
 
-  const handler = commandHandlers[cmd]
+  const handler = getHandler(cmd)
+  // const handler = commandHandlers[cmd]
 
   if (!handler) {
     return {
@@ -12,5 +13,5 @@ export default async function executeCommand(input: string, prompt: string): Pro
       content: '未知命令'
     }
   }
-  return await handler(input, prompt)
+  return await handler({ input, prompt })
 }

@@ -1,5 +1,6 @@
-import { requestAI } from '@/api/command/ai.ts'
+import { requestAI, requestAIStream } from '@/api/command/ai.ts'
 
 export {
-  requestAI
+  requestAI,
+  requestAIStream,
 }

@@ -6,4 +6,10 @@ export interface OutputType {
 }
 
 
-export type CommandHandler = (input: string, prompt: string)=> Promise<OutputType>
+// export type CommandHandler = (input: string, prompt: string, onMessage?, onError?)=> Promise<OutputType>
+export type CommandHandler = (ctx: {
+  input: string,
+  prompt?: string,
+  onMessage?: (msg: string) => void,
+  onError?: (err: any) => void,
+}) => Promise<OutputType>

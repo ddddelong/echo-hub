@@ -1,20 +1,20 @@
 import handlerCdCommand from '@/views/Terminal/commands/cd.ts'
-import type { OutputType, CommandHandler } from '@/views/Terminal/types'
-import handlerAICommand from '@/views/Terminal/commands/ai.ts'
+import { handlerAICommand } from '@/views/Terminal/commands/ai.ts'
+import handlerClearCommand from '@/views/Terminal/commands/clear.ts'
+import type { CommandHandler } from '@/views/Terminal/types'
 
-const commandHandlers: Record<string, CommandHandler> = {
-  cd: async (input, prompt): Promise<OutputType> => {
-    handlerCdCommand(input, prompt)
-    return {
-      type: 'none'
-    }
-  },
-  async ai(input: string, prompt: string): Promise<OutputType>  {
-    const content = await handlerAICommand(input, prompt)
-    return {
-      type: "text",
-      content
-    }
-  }
+// 用对象收集处理函数
+const handlers: Record<string, CommandHandler> = {
+  cd: handlerCdCommand,
+  ai: handlerAICommand,
+  // clear和cls都匹配清空
+  clear: handlerClearCommand,
+  cls: handlerClearCommand
 }
-export default commandHandlers
+
+// 转成 Map
+const commandHandlerMap = new Map<string, CommandHandler>(Object.entries(handlers))
+
+const getHandler = (command: string) => commandHandlerMap.get(command)
+
+export { getHandler, commandHandlerMap }
