@@ -62,6 +62,15 @@ const handlerCmdSubmit = () => {
         emit('scrollToBottom')
       })
     })
+    .catch(() => {
+      isLoading.value = false
+      nextTick(() => {
+        const input = cmdInputRef.value
+        if (input) {
+          input.focus()
+        }
+      })
+    })
 }
 
 // 兼容中文输入法：候选上屏时的Enter不触发提交
