@@ -15,10 +15,16 @@ export default defineStore(
       cmdRecord.push(record)
     }
 
+    // 清空记录
+    const clearCmdRecord = () => {
+      cmdRecord.splice(0, cmdRecord.length)
+    }
+
     return {
       cmdRecord,
       cmdPrompt,
       addCmdRecord,
+      clearCmdRecord
     }
   },
   {
