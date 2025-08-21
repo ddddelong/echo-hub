@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import TerminalRecord from "@/views/Terminal/TerminalRecord.vue";
 import TerminalInput from "@/views/Terminal/TerminalInput.vue";
-import { ref } from "vue";
+import { provide, ref } from 'vue'
 
 const containerRef = ref<HTMLDivElement | null>(null);
 
@@ -11,6 +11,9 @@ const scrollToBottom = () => {
     el.scrollTop = el.scrollHeight;
   }
 };
+
+// 向子组件提供向下滑动的方法
+provide("scrollToBottom", () => scrollToBottom())
 </script>
 
 <template>

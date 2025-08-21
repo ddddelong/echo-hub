@@ -137,6 +137,7 @@ onUnmounted(() => {
         v-model="cmd"
         ref="cmdInputRef"
         @keydown.enter.exact.prevent="onCmdEnter"
+        spellcheck="false"
       />
     </form>
     <div class="loading" v-if="isLoading">

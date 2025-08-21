@@ -1,12 +1,13 @@
 import handlerCdCommand from '@/views/Terminal/commands/cd.ts'
-import { handlerAICommand } from '@/views/Terminal/commands/ai.ts'
+import { handlerAICommand, handlerStreamAI } from '@/views/Terminal/commands/ai.ts'
 import handlerClearCommand from '@/views/Terminal/commands/clear.ts'
 import type { CommandHandler } from '@/views/Terminal/types'
 
 // 用对象收集处理函数
 const handlers: Record<string, CommandHandler> = {
   cd: handlerCdCommand,
-  ai: handlerAICommand,
+  ai2: handlerAICommand,
+  ai: handlerStreamAI,
   // clear和cls都匹配清空
   clear: handlerClearCommand,
   cls: handlerClearCommand

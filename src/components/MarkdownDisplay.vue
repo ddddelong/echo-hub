@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { ref, watch, nextTick } from 'vue'
-import markdownIt from "markdown-it"
-import Prism from "prismjs"
+import { nextTick, ref, watch } from 'vue'
+import markdownIt from 'markdown-it'
+import Prism from 'prismjs'
 
-import "prismjs/themes/prism-dark.css"
-import "prismjs/components/prism-python"
-import "prismjs/components/prism-java"
-import "prismjs/components/prism-javascript"
-import "prismjs/components/prism-css"
-import "prismjs/components/prism-typescript"
+import 'prismjs/themes/prism-dark.css'
+import 'prismjs/components/prism-python'
+import 'prismjs/components/prism-java'
+import 'prismjs/components/prism-javascript'
+import 'prismjs/components/prism-css'
+import 'prismjs/components/prism-typescript'
 
 const props = defineProps<{
   mdContent: string
@@ -20,23 +20,26 @@ const md = markdownIt({
   highlight(code: string, lang: string) {
     if (lang && Prism.languages[lang]) {
       try {
-        return Prism.highlight(code, Prism.languages[lang], lang);
-      } catch (__) {}
+        return Prism.highlight(code, Prism.languages[lang], lang)
+      } catch (__) {
+      }
     }
-    return code; // 使用默认转义
+    return code // 使用默认转义
   }
 })
 
-const renderedHtml = ref("")
+const renderedHtml = ref('')
 
 watch(() => props.mdContent, async (newVal) => {
-  // 每次完整解析
-  renderedHtml.value = md.render(newVal)
+    // 每次完整解析
+    renderedHtml.value = md.render(newVal)
 
-  // 等 DOM 更新后再异步高亮，避免卡顿
-  await nextTick()
-  Prism.highlightAllUnder(document.querySelector(".markdown-output")!)
-})
+    // 等 DOM 更新后再异步高亮，避免卡顿
+    await nextTick()
+    Prism.highlightAllUnder(document.querySelector('.markdown-output')!)
+  },
+  { immediate: true }
+)
 // const renderedHtml = computed(() => md.render(props.mdContent))
 </script>
 

@@ -1,8 +1,9 @@
-import { requestAI, requestAIStream } from '@/api/command'
+import { requestAI } from '@/api/command'
 import type { CommandHandler, OutputType } from '@/views/Terminal/types'
+import { useStreamAI } from '@/views/Terminal/composables/useStreamAI.ts'
 
 const handlerAICommand: CommandHandler = async function handlerAICommand({ input, prompt }): Promise<OutputType> {
-  const question = input.trim().slice(2)   // 去掉ai
+  const question = input.trim().slice(3)   // 去掉ai2
   const res = await requestAI({
     question,
     username: 'admin',
@@ -25,17 +26,23 @@ const handlerAICommand: CommandHandler = async function handlerAICommand({ input
   }
 }
 
-const handlerAICommandStream = async function(input: string, prompt: string, onMessage: any, onError: any) {
-  const question = input.trim().slice(2)   // 去掉ai
-  return requestAIStream({
+const handlerStreamAI: CommandHandler = async ({input, prompt}) => {
+  const question = input.trim().slice(3)
+  const {startStream, content} = useStreamAI()
+  startStream({
+    question,
+    model: "deepseek-chat",
     stream: true,
-    username: 'admin',
-    model: 'deepseek-chat',
-    question
-  }, onMessage, onError)
+    username: "admin"
+  })
+  return {
+    type: "stream",
+    content: content
+  }
 }
+
 
 export {
   handlerAICommand,
-  handlerAICommandStream
+  handlerStreamAI
 }

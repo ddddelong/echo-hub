@@ -12,6 +12,7 @@ export default defineStore(
 
     // 添加记录
     const addCmdRecord = (record: CmdRecord) => {
+      // @ts-ignore
       cmdRecord.push(record)
     }
 
