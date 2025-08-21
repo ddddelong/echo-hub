@@ -1,41 +1,43 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
-// @ts-ignore
-import { marked } from "marked"
-// @ts-ignore
-import { markedHighlight } from "marked-highlight"
-// @ts-ignore
+import { ref, watch, nextTick } from 'vue'
+import markdownIt from "markdown-it"
 import Prism from "prismjs"
 
-import "prismjs/themes/prism-tomorrow.css"
-import "prismjs/components/prism-javascript"
+import "prismjs/themes/prism-dark.css"
 import "prismjs/components/prism-python"
+import "prismjs/components/prism-java"
+import "prismjs/components/prism-javascript"
+import "prismjs/components/prism-css"
+import "prismjs/components/prism-typescript"
 
-// props
 const props = defineProps<{
   mdContent: string
 }>()
 
-// 配置 marked + Prism 高亮
-marked.use(
-  markedHighlight({
-    highlight(code: string, lang: string) {
-      if (lang && Prism.languages[lang]) {
-        return Prism.highlight(code, Prism.languages[lang], lang)
-      }
-      return code
+const md = markdownIt({
+  // 允许掺杂html
+  html: true,
+  highlight(code: string, lang: string) {
+    if (lang && Prism.languages[lang]) {
+      try {
+        return Prism.highlight(code, Prism.languages[lang], lang);
+      } catch (__) {}
     }
-  })
-)
-
-onMounted(() => {
-  if (props.mdContent) {
-    console.log(props.mdContent)
+    return code; // 使用默认转义
   }
 })
 
-// 渲染 Markdown
-const renderedHtml = computed(() => marked.parse(props.mdContent))
+const renderedHtml = ref("")
+
+watch(() => props.mdContent, async (newVal) => {
+  // 每次完整解析
+  renderedHtml.value = md.render(newVal)
+
+  // 等 DOM 更新后再异步高亮，避免卡顿
+  await nextTick()
+  Prism.highlightAllUnder(document.querySelector(".markdown-output")!)
+})
+// const renderedHtml = computed(() => md.render(props.mdContent))
 </script>
 
 <template>
@@ -66,9 +68,29 @@ const renderedHtml = computed(() => marked.parse(props.mdContent))
     }
   }
 
-  h1 { font-size: 1.6em; &::before { content: '# '; } }
-  h2 { font-size: 1.4em; &::before { content: '## '; } }
-  h3 { font-size: 1.2em; &::before { content: '### '; } }
+  h1 {
+    font-size: 1.6em;
+
+    &::before {
+      content: '# ';
+    }
+  }
+
+  h2 {
+    font-size: 1.4em;
+
+    &::before {
+      content: '## ';
+    }
+  }
+
+  h3 {
+    font-size: 1.2em;
+
+    &::before {
+      content: '### ';
+    }
+  }
 
   // 段落
   p {
@@ -91,7 +113,9 @@ const renderedHtml = computed(() => marked.parse(props.mdContent))
       margin: 0.3em 0;
       position: relative;
 
-      &::marker { color: #8be9fd; }
+      &::marker {
+        color: #8be9fd;
+      }
     }
   }
 
@@ -152,8 +176,15 @@ const renderedHtml = computed(() => marked.parse(props.mdContent))
       text-decoration: underline;
     }
 
-    &::before { content: '['; color: #f1fa8c; }
-    &::after { content: ']'; color: #f1fa8c; }
+    &::before {
+      content: '[';
+      color: #f1fa8c;
+    }
+
+    &::after {
+      content: ']';
+      color: #f1fa8c;
+    }
   }
 
   // 引用
@@ -164,7 +195,10 @@ const renderedHtml = computed(() => marked.parse(props.mdContent))
     background: rgba(0, 0, 0, 0.15);
     color: #f1fa8c;
 
-    p::before { content: '| '; color: #50fa7b; }
+    p::before {
+      content: '| ';
+      color: #50fa7b;
+    }
   }
 
   // 表格
@@ -174,9 +208,20 @@ const renderedHtml = computed(() => marked.parse(props.mdContent))
     margin: 1em 0;
     border: 1px solid rgba(255, 255, 255, 0.1);
 
-    th, td { padding: 0.5em; border: 1px solid rgba(255, 255, 255, 0.1); }
-    th { background-color: rgba(0, 0, 0, 0.25); color: #50fa7b; text-align: left; }
-    tr:nth-child(even) { background-color: rgba(0, 0, 0, 0.1); }
+    th, td {
+      padding: 0.5em;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    th {
+      background-color: rgba(0, 0, 0, 0.25);
+      color: #50fa7b;
+      text-align: left;
+    }
+
+    tr:nth-child(even) {
+      background-color: rgba(0, 0, 0, 0.1);
+    }
   }
 
   // 水平线
