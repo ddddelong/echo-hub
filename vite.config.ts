@@ -7,6 +7,8 @@ import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 
+// 核心依赖库
+const vendor = ['vue', 'pinia', 'vue-router', 'axios']
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
@@ -39,6 +41,11 @@ export default defineConfig({
           }
           if (id.includes('marked')) {
             return 'marked'
+          }
+          for (let i = 0; i < vendor.length; i++) {
+            if (id.includes(vendor[i])) {
+              return 'vendor'
+            }
           }
         },
       },
