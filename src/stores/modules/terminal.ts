@@ -9,11 +9,18 @@ export default defineStore(
     const cmdRecord = reactive<CmdRecord[]>([])
     // 命令提示符
     const cmdPrompt = ref("[local]$ /")
+    // ai对话记录，clear时不被清理
+    const aiRecord = reactive<CmdRecord[]>([])
 
     // 添加记录
     const addCmdRecord = (record: CmdRecord) => {
       // @ts-ignore
       cmdRecord.push(record)
+      console.log(record.cmd)
+      if (record.cmd.trim().startsWith('ai') || record.cmd.trim().startsWith('ai2')) {
+        // @ts-ignore
+        aiRecord.push(record)
+      }
     }
 
     // 清空记录
@@ -25,10 +32,13 @@ export default defineStore(
       cmdRecord,
       cmdPrompt,
       addCmdRecord,
-      clearCmdRecord
+      clearCmdRecord,
+      aiRecord,
     }
   },
   {
-    // persist: true, // 启用持久化插件
+    persist: {
+      pick: ['aiRecord']
+    }
   },
 )
