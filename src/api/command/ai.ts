@@ -10,7 +10,7 @@ export async function requestAI(data: AiRequest) {
     data,
     {
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
       timeout: 120000,
     }

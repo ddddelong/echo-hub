@@ -17,32 +17,31 @@ export default defineConfig({
     }),
     Components({
       resolvers: [ElementPlusResolver()],
-    })
-
+    }),
   ],
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url))
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
   build: {
     rollupOptions: {
       output: {
-        manualChunks(id){
-          if (id.includes('prism')){
+        manualChunks(id) {
+          if (id.includes('prism')) {
             return 'prism'
           }
-          if(id.includes('element-plus')){
+          if (id.includes('element-plus')) {
             return 'element-plus'
           }
-          if (id.includes('markdown-it')){
+          if (id.includes('markdown-it')) {
             return 'markdown-it'
           }
-          if (id.includes('marked')){
+          if (id.includes('marked')) {
             return 'marked'
           }
-        }
-      }
-    }
-  }
+        },
+      },
+    },
+  },
 })

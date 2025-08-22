@@ -1,0 +1,15 @@
+dist/
+node_modules/
+*.min.js
+package-lock.json
+yarn.lock
+*.md
+*.svg
+*.eot
+*.ttf
+*.woff
+*.woff2
+server/
+.idea/
+.vscode/
+.DS_Store

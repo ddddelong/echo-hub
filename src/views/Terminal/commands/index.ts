@@ -10,7 +10,7 @@ const handlers: Record<string, CommandHandler> = {
   ai: handlerStreamAI,
   // clear和cls都匹配清空
   clear: handlerClearCommand,
-  cls: handlerClearCommand
+  cls: handlerClearCommand,
 }
 
 // 转成 Map

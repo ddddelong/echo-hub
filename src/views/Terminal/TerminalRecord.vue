@@ -1,30 +1,26 @@
 <script setup lang="ts">
-import { useTerminalStore } from "@/stores";
+import { useTerminalStore } from '@/stores'
 import TerminalOutput from '@/views/Terminal/TerminalOutput.vue'
 
-const terminalStore = useTerminalStore();
+const terminalStore = useTerminalStore()
 </script>
 <template>
   <div class="cmd-record">
-    <div
-      class="record"
-      v-for="(record, index) in terminalStore.cmdRecord"
-      :key="record.id"
-    >
+    <div class="record" v-for="(record, index) in terminalStore.cmdRecord" :key="record.id">
       <div class="cmd-line">
         <div class="cmd-prompt">{{ record.cmdPrompt }}</div>
         <span class="cmd">{{ record.cmd }}</span>
       </div>
       <div class="result">
-        <terminal-output  :index="index"/>
-<!--        {{ record.output }}-->
+        <terminal-output :index="index" />
+        <!--        {{ record.output }}-->
       </div>
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
-@use "@/views/Terminal/style/variables.scss" as *;
+@use '@/views/Terminal/style/variables.scss' as *;
 
 //@import "@/views/Terminal/style/variables.scss";
 .cmd-record {

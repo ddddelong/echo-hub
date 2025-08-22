@@ -21,16 +21,17 @@ const md = markdownIt({
     if (lang && Prism.languages[lang]) {
       try {
         return Prism.highlight(code, Prism.languages[lang], lang)
-      } catch (__) {
-      }
+      } catch (__) {}
     }
     return code // 使用默认转义
-  }
+  },
 })
 
 const renderedHtml = ref('')
 
-watch(() => props.mdContent, async (newVal) => {
+watch(
+  () => props.mdContent,
+  async newVal => {
     // 每次完整解析
     renderedHtml.value = md.render(newVal)
 
@@ -59,7 +60,12 @@ watch(() => props.mdContent, async (newVal) => {
   max-width: 100%;
 
   // 标题样式
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     color: #50fa7b;
     margin: 1em 0 0.5em 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -108,7 +114,8 @@ watch(() => props.mdContent, async (newVal) => {
   }
 
   // 列表
-  ul, ol {
+  ul,
+  ol {
     padding-left: 1.5em;
     margin: 0.5em 0;
 
@@ -211,7 +218,8 @@ watch(() => props.mdContent, async (newVal) => {
     margin: 1em 0;
     border: 1px solid rgba(255, 255, 255, 0.1);
 
-    th, td {
+    th,
+    td {
       padding: 0.5em;
       border: 1px solid rgba(255, 255, 255, 0.1);
     }

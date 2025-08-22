@@ -1,8 +1,8 @@
-import { ref, onUnmounted } from "vue"
+import { ref, onUnmounted } from 'vue'
 
 export function useLoading(loadingText: string) {
   const text = ref(loadingText)
-  const dots = ref("")
+  const dots = ref('')
   let timer: number | null = null
 
   function start() {
@@ -10,7 +10,7 @@ export function useLoading(loadingText: string) {
     let count = 0
     timer = window.setInterval(() => {
       count = (count % 3) + 1 // 1 → 2 → 3 → 1
-      dots.value = ".".repeat(count)
+      dots.value = '.'.repeat(count)
       text.value = loadingText + dots.value
     }, 500)
   }
@@ -21,7 +21,7 @@ export function useLoading(loadingText: string) {
       timer = null
     }
     text.value = loadingText
-    dots.value = ""
+    dots.value = ''
   }
 
   onUnmounted(() => {

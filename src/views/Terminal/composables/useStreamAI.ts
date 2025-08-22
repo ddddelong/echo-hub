@@ -17,7 +17,7 @@ export function useStreamAI() {
       const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(options)
+        body: JSON.stringify(options),
       })
 
       const reader = response.body!.getReader()
@@ -66,6 +66,6 @@ export function useStreamAI() {
     isLoading,
     content,
     error,
-    startStream
+    startStream,
   }
 }

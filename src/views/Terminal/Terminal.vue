@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import TerminalRecord from "@/views/Terminal/TerminalRecord.vue";
-import TerminalInput from "@/views/Terminal/TerminalInput.vue";
+import TerminalRecord from '@/views/Terminal/TerminalRecord.vue'
+import TerminalInput from '@/views/Terminal/TerminalInput.vue'
 import { provide, ref } from 'vue'
 
-const containerRef = ref<HTMLDivElement | null>(null);
+const containerRef = ref<HTMLDivElement | null>(null)
 
 const scrollToBottom = () => {
-  const el = containerRef.value;
+  const el = containerRef.value
   if (el) {
-    el.scrollTop = el.scrollHeight;
+    el.scrollTop = el.scrollHeight
   }
-};
+}
 
 // 向子组件提供向下滑动的方法
-provide("scrollToBottom", () => scrollToBottom())
+provide('scrollToBottom', () => scrollToBottom())
 </script>
 
 <template>
@@ -25,7 +25,7 @@ provide("scrollToBottom", () => scrollToBottom())
 
 <style scoped lang="scss">
 //@import "@/views/Terminal/style/variables.scss";
-@use "@/views/Terminal/style/variables.scss" as *;
+@use '@/views/Terminal/style/variables.scss' as *;
 
 .terminal {
   width: 100vw;
@@ -34,7 +34,7 @@ provide("scrollToBottom", () => scrollToBottom())
   color: $terminal-text-color;
   padding: 24px;
   overflow-y: auto;
-  font-family: "Fira Code", "Courier New", monospace;
+  font-family: 'Fira Code', 'Courier New', monospace;
   box-sizing: border-box; /* 防止 padding 把高度撑爆 */
 
   border-radius: 8px;
@@ -44,7 +44,7 @@ provide("scrollToBottom", () => scrollToBottom())
   position: relative;
 
   &::before {
-    content: "";
+    content: '';
     display: block;
     position: absolute;
     top: 8px;

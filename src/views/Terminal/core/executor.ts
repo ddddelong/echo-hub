@@ -10,7 +10,7 @@ export default async function executeCommand(input: string, prompt: string): Pro
   if (!handler) {
     return {
       type: 'error',
-      content: '未知命令'
+      content: '未知命令',
     }
   }
   return await handler({ input, prompt })

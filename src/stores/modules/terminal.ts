@@ -8,7 +8,7 @@ export default defineStore(
     // 命令记录
     const cmdRecord = reactive<CmdRecord[]>([])
     // 命令提示符
-    const cmdPrompt = ref("[local]$ /")
+    const cmdPrompt = ref('[local]$ /')
     // ai对话记录，clear时不被清理
     const aiRecord = reactive<CmdRecord[]>([])
 
@@ -38,7 +38,7 @@ export default defineStore(
   },
   {
     persist: {
-      pick: ['aiRecord']
-    }
-  },
+      pick: ['aiRecord'],
+    },
+  }
 )

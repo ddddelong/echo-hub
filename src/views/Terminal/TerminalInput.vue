@@ -5,7 +5,7 @@ import executeCommand from '@/views/Terminal/core/executor.ts'
 import { v4 as uuid } from 'uuid'
 
 interface Emits {
-  (event: string): void; // 通知父组件滚动到底部
+  (event: string): void // 通知父组件滚动到底部
 }
 
 // 子传父
@@ -44,7 +44,7 @@ const handlerCmdSubmit = () => {
           id: uuid(),
           cmd: cmd.value,
           cmdPrompt: cmdPrompt.value,
-          result
+          result,
         })
       }
 
@@ -91,11 +91,13 @@ watch(cmd, () => {
 
 // 加载动画
 let timer: number | null = null
-watch(isLoading, (val) => {
+watch(
+  isLoading,
+  val => {
     if (timer) clearTimeout(timer)
     if (val) {
       // 通知父组件下滑
-      emit("scrollToBottom")
+      emit('scrollToBottom')
       let i = 0
       timer = window.setInterval(() => {
         loadingDots.value = '.'.repeat(i)
@@ -114,7 +116,7 @@ watch(isLoading, (val) => {
     }
   },
   {
-    immediate: true
+    immediate: true,
   }
 )
 const loadingText = computed(() => `加载中${loadingDots.value}`)
@@ -148,7 +150,7 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 //@import "./style/variables.scss";
-@use "@/views/Terminal/style/variables.scss" as *;
+@use '@/views/Terminal/style/variables.scss' as *;
 
 .cmd-line {
   //display: flex;
@@ -179,7 +181,7 @@ onUnmounted(() => {
   resize: none; // 禁止用户拉伸
   overflow: hidden; // 自动高度，不显示滚动条
   line-height: 20px;
-  font-family: "Fira Code", "Courier New", monospace;
+  font-family: 'Fira Code', 'Courier New', monospace;
 
   caret-color: #50fa7b; // 光标绿色
   &::placeholder {

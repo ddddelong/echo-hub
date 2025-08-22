@@ -1,7 +1,7 @@
 import { useTerminalStore } from '@/stores'
 import type { CommandHandler, OutputType } from '@/views/Terminal/types'
 
-const handlerCdCommand: CommandHandler = async function({ input }): Promise<OutputType> {
+const handlerCdCommand: CommandHandler = async function ({ input }): Promise<OutputType> {
   const terminalStore = useTerminalStore()
   const len = terminalStore.cmdRecord.length
   const dir = input.trim().split(' ')[1]
@@ -12,7 +12,7 @@ const handlerCdCommand: CommandHandler = async function({ input }): Promise<Outp
   return {
     type: 'none',
     content: 'cd',
-    cmdPrompt: terminalStore.cmdPrompt
+    cmdPrompt: terminalStore.cmdPrompt,
   }
 }
 

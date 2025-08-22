@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Terminal from "@/views/Terminal/Terminal.vue";
+import Terminal from '@/views/Terminal/Terminal.vue'
 </script>
 
 <template>

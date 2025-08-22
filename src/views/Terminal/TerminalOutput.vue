@@ -9,7 +9,7 @@ const notifyScroll = inject('scrollToBottom')
 
 // 传入cmd，返回一个输出组件
 const props = defineProps<{
-  index: number   // 命令记录的索引 cmdRecord
+  index: number // 命令记录的索引 cmdRecord
 }>()
 
 const terminalStore = useTerminalStore()
@@ -28,7 +28,7 @@ const displayContent = computed(() => {
 
   switch (result.type) {
     case 'text':
-      return result.content || ""
+      return result.content || ''
     case 'error':
     case 'stream':
       if (result.content) {
@@ -49,7 +49,6 @@ watch(displayContent, () => {
     notifyScroll()
   }
 })
-
 </script>
 
 <template>
@@ -58,6 +57,4 @@ watch(displayContent, () => {
   </div>
 </template>
 
-<style scoped lang="scss">
-
-</style>
+<style scoped lang="scss"></style>
