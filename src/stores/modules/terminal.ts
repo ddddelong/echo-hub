@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'
 import type { CmdRecord } from '@/views/Terminal/types'
+import { parseCommand } from '@/views/Terminal/core/parse.ts'
 
 export default defineStore(
   'terminal',
@@ -16,8 +17,10 @@ export default defineStore(
     const addCmdRecord = (record: CmdRecord) => {
       // @ts-ignore
       cmdRecord.push(record)
-      console.log(record.cmd)
-      if (record.cmd.trim().startsWith('ai') || record.cmd.trim().startsWith('ai2')) {
+      // console.log(record.cmd)
+      // if (record.cmd.trim().startsWith('ai') || record.cmd.trim().startsWith('ai2')) {
+      const { name } = parseCommand(record.cmd)
+      if (name === 'ai' || name === 'ai2') {
         // @ts-ignore
         aiRecord.push(record)
       }

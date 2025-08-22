@@ -1,10 +1,12 @@
 import { getHandler } from '@/views/Terminal/commands'
 import type { OutputType } from '@/views/Terminal/types'
+import { parseCommand } from '@/views/Terminal/core/parse.ts'
 
 export default async function executeCommand(input: string, prompt: string): Promise<OutputType> {
-  const [cmd] = input.trim().split(' ')
+  // const [cmd] = input.trim().split(' ')
+  const { name } = parseCommand(input)
 
-  const handler = getHandler(cmd)
+  const handler = getHandler(name)
   // const handler = commandHandlers[cmd]
 
   if (!handler) {

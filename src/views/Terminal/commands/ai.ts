@@ -1,14 +1,16 @@
 import { requestAI } from '@/api/command'
 import type { CommandHandler, OutputType } from '@/views/Terminal/types'
 import { useStreamAI } from '@/views/Terminal/composables/useStreamAI.ts'
+import { parseCommand } from '@/views/Terminal/core/parse.ts'
 
 const handlerAICommand: CommandHandler = async function handlerAICommand({
   input,
-  prompt,
 }): Promise<OutputType> {
-  const question = input.trim().slice(3) // 去掉ai2
+  // const question = input.trim().slice(3) // 去掉ai2
+  // 提取出问题
+  const { rawInput } = parseCommand(input)
   const res = await requestAI({
-    question,
+    question: rawInput,
     username: 'admin',
     model: 'deepseek-chat',
     stream: false,
@@ -29,12 +31,22 @@ const handlerAICommand: CommandHandler = async function handlerAICommand({
   }
 }
 
-const handlerStreamAI: CommandHandler = async ({ input, prompt }) => {
-  const question = input.trim().slice(3)
+const handlerStreamAI: CommandHandler = async ({ input }) => {
+  // const question = input.trim().slice(3)
+  // 解析命令
+  const { rawInput, flags } = parseCommand(input)
   const { startStream, content } = useStreamAI()
+  let model: 'deepseek-chat' | 'deepseek-reasoner' = 'deepseek-chat'
+
+  if (typeof flags.model === 'string') {
+    if (flags.model === 'deepseek-chat' || flags.model === 'deepseek-reasoner') {
+      model = flags.model
+    }
+  }
+
   startStream({
-    question,
-    model: 'deepseek-chat',
+    question: rawInput,
+    model: model,
     stream: true,
     username: 'admin',
   })
