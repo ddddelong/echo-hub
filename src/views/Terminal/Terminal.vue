@@ -2,15 +2,18 @@
 import TerminalRecord from '@/views/Terminal/TerminalRecord.vue'
 import TerminalInput from '@/views/Terminal/TerminalInput.vue'
 import { provide, ref } from 'vue'
+import useScrollControl from '@/views/Terminal/composables/useScrollControl.ts'
 
 const containerRef = ref<HTMLDivElement | null>(null)
+// 控制滑动行为
+const { scrollToBottom, forceScrollToBottom, autoScroll } = useScrollControl(containerRef)
 
-const scrollToBottom = () => {
-  const el = containerRef.value
-  if (el) {
-    el.scrollTop = el.scrollHeight
-  }
-}
+// const scrollToBottom = () => {
+//   const el = containerRef.value
+//   if (el) {
+//     el.scrollTop = el.scrollHeight
+//   }
+// }
 
 // 向子组件提供向下滑动的方法
 provide('scrollToBottom', () => scrollToBottom())
@@ -20,6 +23,9 @@ provide('scrollToBottom', () => scrollToBottom())
   <div class="terminal" ref="containerRef">
     <terminal-record />
     <terminal-input @scrollToBottom="scrollToBottom" />
+    <div v-if="!autoScroll" class="scroll-to-bottom-btn" @click="forceScrollToBottom">
+      ↓ 回到底部
+    </div>
   </div>
 </template>
 
@@ -75,5 +81,26 @@ provide('scrollToBottom', () => scrollToBottom())
   &:hover {
     background: rgba(255, 255, 255, 0.4);
   }
+}
+
+.scroll-to-bottom-btn {
+  position: fixed;
+  bottom: 60px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 12px;
+  user-select: none;
+  backdrop-filter: blur(4px);
+  transition: all 0.3s ease;
+  z-index: 100;
+}
+
+.scroll-to-bottom-btn:hover {
+  background: rgba(0, 0, 0, 0.9);
+  transform: translateY(-2px);
 }
 </style>
