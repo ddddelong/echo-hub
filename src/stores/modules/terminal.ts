@@ -11,7 +11,7 @@ export default defineStore(
     // 命令提示符
     const cmdPrompt = ref('[local]$ /')
     // ai对话记录，clear时不被清理
-    const aiRecord = reactive<CmdRecord[]>([])
+    const aiRecord = ref<any>([])
 
     // 添加记录
     const addCmdRecord = (record: CmdRecord) => {
@@ -20,9 +20,10 @@ export default defineStore(
       // console.log(record.cmd)
       // if (record.cmd.trim().startsWith('ai') || record.cmd.trim().startsWith('ai2')) {
       const { name } = parseCommand(record.cmd)
+      // console.log(record.cmd)
       if (name === 'ai' || name === 'ai2') {
-        // @ts-ignore
-        aiRecord.push(record)
+        // console.log('add ai')
+        aiRecord.value.push(record)
       }
     }
 
