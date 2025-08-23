@@ -30,6 +30,7 @@ const displayContent = computed(() => {
     case 'text':
       return result.content || ''
     case 'error':
+      return '胡闹！'
     case 'stream':
       if (result.content) {
         stop()

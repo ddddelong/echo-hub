@@ -9,6 +9,15 @@ const handlerAICommand: CommandHandler = async function handlerAICommand({
   // const question = input.trim().slice(3) // 去掉ai2
   // 提取出问题
   const { rawInput } = parseCommand(input)
+
+  // 问题为空不提交
+  if (!rawInput) {
+    return {
+      type: 'error',
+      content: '',
+    }
+  }
+
   const res = await requestAI({
     question: rawInput,
     username: 'admin',
@@ -41,6 +50,14 @@ const handlerStreamAI: CommandHandler = async ({ input }) => {
   if (typeof flags.model === 'string') {
     if (flags.model === 'deepseek-chat' || flags.model === 'deepseek-reasoner') {
       model = flags.model
+    }
+  }
+
+  // 没有问题不提交
+  if (!rawInput) {
+    return {
+      type: 'error',
+      content: '',
     }
   }
 
