@@ -16,6 +16,8 @@
     "axios": "^1.11.0",
     "element-plus": "^2.10.7",
     "markdown-it": "^14.1.0",
+    "marked": "^16.2.0",
+    "marked-highlight": "^2.2.2",
     "pinia": "^3.0.0",
     "pinia-plugin-persistedstate": "^4.2.0",
     "prismjs": "^1.30.0",

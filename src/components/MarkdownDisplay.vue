@@ -1,57 +1,65 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
-import markdownIt from 'markdown-it'
 import Prism from 'prismjs'
-
-import 'prismjs/themes/prism-dark.css'
-import 'prismjs/components/prism-python'
-import 'prismjs/components/prism-java'
-import 'prismjs/components/prism-javascript'
-import 'prismjs/components/prism-css'
-import 'prismjs/components/prism-typescript'
+import { Marked } from 'marked'
+import { markedHighlight } from 'marked-highlight'
 
 const props = defineProps<{
   mdContent: string
 }>()
 
-const md = markdownIt({
-  // 允许掺杂html
-  html: true,
-  highlight(code: string, lang: string) {
-    if (lang && Prism.languages[lang]) {
-      try {
-        return Prism.highlight(code, Prism.languages[lang], lang)
-      } catch (__) {}
-    }
-    return code // 使用默认转义
-  },
-})
+const containerRef = ref<HTMLDivElement | null>(null)
 
+const marked = new Marked(
+  {
+    breaks: true, // 允许 GFM 换行
+    gfm: true, // GitHub flavored markdown
+  },
+  markedHighlight({
+    highlight(code: string, lang: string, info: string) {
+      if (lang && Prism.languages[lang]) {
+        try {
+          return Prism.highlight(code, Prism.languages[lang], lang)
+        } catch (err) {
+          console.error(err)
+          console.log(info)
+          return code
+        }
+      }
+      return code
+    },
+  })
+)
 const renderedHtml = ref('')
 
 watch(
   () => props.mdContent,
   async newVal => {
     // 每次完整解析
-    renderedHtml.value = md.render(newVal)
+    renderedHtml.value = await marked.parse(newVal)
 
     // 等 DOM 更新后再异步高亮，避免卡顿
     await nextTick()
-    Prism.highlightAllUnder(document.querySelector('.markdown-output')!)
+    if (!containerRef.value) return
+    Prism.highlightAllUnder(containerRef.value)
   },
-  { immediate: true }
+  {
+    immediate: true,
+    flush: 'post', // 确保再dom更新后执行
+  }
 )
 // const renderedHtml = computed(() => md.render(props.mdContent))
 </script>
 
 <template>
-  <div class="markdown-output" v-html="renderedHtml"></div>
+  <div ref="containerRef" class="markdown-output" v-html="renderedHtml" />
 </template>
+
 <style lang="scss" scoped>
 .markdown-output {
   background-color: #282c34;
   color: #f8f8f2;
-  font-family: 'Fira Mono', 'Source Code Pro', monospace;
+  //font-family: 'Fira Mono', 'Source Code Pro', monospace;
   padding: 1rem;
   border-radius: 8px;
   line-height: 1.5;
