@@ -7,3 +7,9 @@ export interface CmdRecord {
   cmdPrompt: string
   result?: OutputType
 }
+
+export interface CmdHistory {
+  id: string
+  cmd: string
+  time: Date
+}

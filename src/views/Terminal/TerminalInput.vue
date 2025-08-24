@@ -1,9 +1,16 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import { useTerminalStore } from '@/stores'
 import executeCommand from '@/views/Terminal/core/executor.ts'
 import { v4 as uuid } from 'uuid'
+import {
+  KEY_NAMES,
+  useKeyboardShortcuts,
+} from '@/views/Terminal/composables/useKeyboardShortcuts.ts'
+import { useLoading } from '@/composables/useLoading.ts'
 
+// 来自父组件的方法：强行滑到底部
+const forceScrollToBottom = inject<() => void>('forceScrollToBottom')
 interface Emits {
   (event: string): void // 通知父组件滚动到底部
 }
@@ -12,24 +19,26 @@ interface Emits {
 const emit = defineEmits<Emits>()
 const terminalStore = useTerminalStore()
 
+// region 变量定义
 // 命令表单值
 const cmd = ref('')
 // 输入命令的表单
-const cmdInputRef = ref<HTMLInputElement>()
+const cmdInputRef = ref<HTMLInputElement | null>(null)
 // 命令前的提示符
 // const cmdPrompt = ref(terminalStore.cmdPrompt);
 const cmdPrompt = computed(() => terminalStore.cmdPrompt)
 // 是否在请求中
 const isLoading = ref(false)
-// 请求提示文字
-// const loadingText = ref("加载中")
-// 加载的点点点
-const loadingDots = ref('')
+// endregion
 
 // 处理命令提交
 const handlerCmdSubmit = () => {
   // 开始加载
   isLoading.value = true
+
+  const id = uuid()
+  // 每次提交都命令历史保存记录 -- 非空才保存
+  terminalStore.addCmdHistory({ id, time: new Date(), cmd: cmd.value })
 
   // 执行命令并获取结果
   // const result = executeCommand(cmd.value, cmdPrompt.value)
@@ -41,7 +50,7 @@ const handlerCmdSubmit = () => {
       // 只有需要显示输出的命令才添加记录
       if (result.type !== 'none') {
         terminalStore.addCmdRecord({
-          id: uuid(),
+          id,
           cmd: cmd.value,
           cmdPrompt: cmdPrompt.value,
           result,
@@ -79,6 +88,7 @@ const onCmdEnter = (e: KeyboardEvent) => {
   handlerCmdSubmit()
 }
 
+// region 输入框自动伸缩
 watch(cmd, () => {
   // 让输入框自动调整高度
   const el = cmdInputRef.value
@@ -88,46 +98,73 @@ watch(cmd, () => {
     // console.log(el.scrollHeight);
   }
 })
+// endregion
 
+// region 加载动画
 // 加载动画
-let timer: number | null = null
+const { start, stop, text } = useLoading('加载中')
 watch(
   isLoading,
   val => {
-    if (timer) clearTimeout(timer)
     if (val) {
       // 通知父组件下滑
       emit('scrollToBottom')
-      let i = 0
-      timer = window.setInterval(() => {
-        loadingDots.value = '.'.repeat(i)
-        i = (i + 1) % 5
-      }, 500)
+      // 开始加载
+      start()
     } else {
-      loadingDots.value = ''
-    }
-
-    // 清理定时器
-    return () => {
-      if (timer) {
-        clearInterval(timer)
-        timer = null
-      }
+      // 停止加载
+      stop()
     }
   },
   {
     immediate: true,
   }
 )
-const loadingText = computed(() => `加载中${loadingDots.value}`)
+const loadingText = computed(() => text.value)
 
 onMounted(() => {
   cmdInputRef.value?.focus()
 })
+// endregion
 
-onUnmounted(() => {
-  if (timer) clearInterval(timer)
+//  region 上下键切换历史命令
+let currentHistoryIndex = ref(terminalStore.currentHistoryIndex)
+const updateHistoryIndex = (delta: number) => {
+  // 滑到底部
+  forceScrollToBottom?.()
+  const len = terminalStore.cmdHistory.length
+  // 没历史记录，滚
+  if (len === 0) return
+  // 外层 min 保证不大于 len - 1
+  currentHistoryIndex.value = Math.min(
+    // 如果 +1，肯定选到前者，如果 -1，也不会取到负数 --> 保证取不到负数
+    Math.max(currentHistoryIndex.value + delta, 0),
+    len - 1
+  )
+  // 更新cmd
+  cmd.value = terminalStore.cmdHistory[currentHistoryIndex.value].cmd
+}
+
+useKeyboardShortcuts(
+  [
+    {
+      key: KEY_NAMES.UP,
+      preventDefault: true,
+      callback: () => updateHistoryIndex(-1),
+    },
+    {
+      key: KEY_NAMES.DOWN,
+      preventDefault: true,
+      callback: () => updateHistoryIndex(+1),
+    },
+  ],
+  cmdInputRef
+)
+
+watch(terminalStore.cmdHistory, () => {
+  currentHistoryIndex.value = terminalStore.cmdHistory.length
 })
+// endregion
 </script>
 
 <template>

@@ -17,6 +17,7 @@ const { scrollToBottom, forceScrollToBottom, autoScroll } = useScrollControl(con
 
 // 向子组件提供向下滑动的方法
 provide('scrollToBottom', () => scrollToBottom())
+provide('forceScrollToBottom', () => forceScrollToBottom())
 </script>
 
 <template>
