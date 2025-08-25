@@ -89,7 +89,9 @@ const onCmdEnter = (e: KeyboardEvent) => {
 }
 
 // region 输入框自动伸缩
-watch(cmd, () => {
+watch(cmd, async () => {
+  // 等 dom 渲染完成再调整
+  await nextTick()
   // 让输入框自动调整高度
   const el = cmdInputRef.value
   if (el) {
