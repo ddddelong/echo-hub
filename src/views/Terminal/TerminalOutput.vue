@@ -19,8 +19,9 @@ const cmdRecord = terminalStore.cmdRecord
 const cmdResult = computed(() => cmdRecord[props.index]?.result)
 
 // 加载中...
-const { start, text, stop } = useLoading('等会哦，马上就好了')
-start()
+const { loadingText, stopLoading, startLoading } = useLoading('等会哦，马上就好了')
+// 开始加载
+startLoading()
 // 根据结果类型设置显示内容
 const displayContent = computed(() => {
   const result = cmdResult.value
@@ -33,10 +34,10 @@ const displayContent = computed(() => {
       return '胡闹！'
     case 'stream':
       if (result.content) {
-        stop()
+        stopLoading()
         return result.content
       } else {
-        return text.value
+        return loadingText.value
       }
     case 'none':
     case 'component':
