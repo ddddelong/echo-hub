@@ -31,3 +31,10 @@ coverage
 
 # 忽略服务器
 server
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
